@@ -1,0 +1,156 @@
+/*
+  Student Names: [Full names]
+  Student IDs: [Student IDs]
+  Course: PED 379 — Web Programming
+  Section: [Section number]
+  Assignment: Midterm 2 Project
+*/
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: #faecd4;
+  color: #493024;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  line-height: 1.6;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 6%;
+  background-color: #fff3de;
+  border-bottom: 2px solid #805337;
+}
+
+header a {
+  color: #493024;
+  text-decoration: none;
+}
+
+header > a {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+nav a:hover,
+nav a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+main {
+  width: 90%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+#workshop h1 {
+  margin: 32px 0 4px;
+  font-size: clamp(36px, 6vw, 64px);
+  line-height: 1.1;
+  text-align: center;
+}
+
+#workshop h1 + p {
+  margin: 12px 0 32px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  nav {
+    gap: 14px;
+  }
+}
+.game-board {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 14px;
+  margin: 24px 0 40px;
+  padding: 10px;
+  background-color: #694333;
+  border: 3px solid #493024;
+  border-radius: 20px;
+  box-shadow: 0 6px 0 #493024;
+}
+
+.cabinet,
+.machine {
+  min-width: 0;
+  padding: 16px;
+  background: repeating-linear-gradient(
+    2deg,
+    #dfaa71 0 9px,
+    #d8a068 10px 12px,
+    #e5b47d 13px 22px
+  );
+  border: 2px solid #593927;
+  border-radius: 12px;
+}
+
+.panel-title {
+  margin: 0 0 16px;
+  padding: 8px;
+  text-align: center;
+  background-color: #ffe0a6;
+  border: 2px solid #593927;
+  border-radius: 8px;
+}
+
+.machine .panel-title {
+  background-color: #ed9859;
+}
+
+.shelf {
+  min-height: 95px;
+  margin-top: 12px;
+  background: linear-gradient(#bd895b, #f3d4a4);
+  border: 2px solid #694333;
+  border-bottom: 12px solid #9a623c;
+  border-radius: 6px;
+  box-shadow: inset 0 4px 6px #986e49;
+}
+
+.machine-screen {
+  display: grid;
+  gap: 6px;
+  padding: 22px 12px;
+  text-align: center;
+  color: #ffe0a6;
+  background-color: #443029;
+  border: 3px solid #674834;
+  border-radius: 8px;
+}
+
+.machine-screen span {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.machine-screen strong {
+  font-size: 26px;
+}
+
+@media (max-width: 650px) {
+  .game-board {
+    grid-template-columns: 1fr;
+  }
+}
