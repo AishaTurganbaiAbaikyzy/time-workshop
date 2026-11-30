@@ -33,8 +33,23 @@
       <h1>The Time Workshop</h1>
       <p>Pick a relic from the shelf and travel through world history.</p>
 
-      <h2>Relic Cabinet</h2>
-      <p>Choose a historical object to begin your journey.</p>
+      <div class="game-board">
+  <section class="cabinet" aria-labelledby="cabinet-title">
+    <h2 id="cabinet-title" class="panel-title">Relic Cabinet</h2>
+
+    <div class="shelf" id="top-shelf"></div>
+    <div class="shelf" id="bottom-shelf"></div>
+  </section>
+
+  <section class="machine" aria-labelledby="machine-title">
+    <h2 id="machine-title" class="panel-title">Time Machine</h2>
+
+    <div class="machine-screen">
+      <span>Selected relic</span>
+      <strong id="selected-relic">Choose a relic</strong>
+    </div>
+  </section>
+</div>
     </section>
 
     <section id="timeline">
