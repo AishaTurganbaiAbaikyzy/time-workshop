@@ -1,0 +1,3 @@
+# Project guidance
+
+Follow the PED 379 brief. Use semantic HTML, external CSS and readable vanilla JavaScript. Keep the interface in English and support questions about all regions. Check historical facts against specific sources and preserve uncertainty. Use real generative model replies in chat and report provider errors accurately. Keep secrets on the server. Validate inputs and render third-party output as text. Preserve the student header on source files. Test the search, cabinet, chat history, provider error handling and mobile layout after changes. Record actual AI assistance and actual student contributions in README.md.

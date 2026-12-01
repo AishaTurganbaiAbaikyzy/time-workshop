@@ -1,0 +1,29 @@
+<!--
+ * Student Names: Батырханұлы Бекжан, Байсалбаев Нұртолған, Қырғызбай Зарина
+ * Student IDs: [to be completed by the group]
+ * Course: PED 379 — Web Programming
+ * Section: [to be completed by the group]
+ * Assignment: Midterm 2 Project
+ -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f9e9c8"><title>Shezhire — World History Workshop</title><link rel="stylesheet" href="styles.css"><script defer src="archive.js"></script><script defer src="assistant.js"></script><script defer src="app.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="brand" href="#home"><span class="seal" aria-hidden="true">✥</span> Shezhire</a><nav aria-label="Main navigation"><a href="#home">Workshop</a><a href="#timeline">Timeline</a><a href="#people">People</a></nav><a class="aiLink" href="#ai"><span aria-hidden="true">✧</span> Ask AI</a></div></header>
+<main id="main"><div id="home"><section class="workshop" aria-labelledby="workshopTitle">
+<div class="mast"><div class="mastline"><i></i><span>✦</span><i></i></div><h1 id="workshopTitle">The Time Workshop</h1><p>Pick a relic from the shelf and travel through world history.</p></div>
+<div class="book"><div class="cabinet"><div class="sign cabinetTitle"><span aria-hidden="true">✦</span><h2>Relic cabinet</h2><span aria-hidden="true">✦</span></div>
+<div class="shelves" id="shelves"></div><div class="shelfFoot"><span aria-hidden="true">✥</span> World history collection <span aria-hidden="true">✥</span></div></div>
+<section class="machine" aria-labelledby="machineTitle"><div class="sign machineTitle"><span aria-hidden="true">●</span><h2 id="machineTitle">Time machine</h2><span aria-hidden="true">●</span></div>
+<div class="controls"><div class="screen"><div class="screenCaption"><span class="lamp"></span> SELECTED RELIC</div><strong id="selectedKey" aria-live="polite"></strong><span id="selectedName"></span></div>
+<div class="slots" id="slots" aria-label="Relic slots"></div>
+<button class="launch" id="launch" type="button"><span aria-hidden="true">▶</span> Start your journey</button>
+</div></section></div></section>
+<section class="searchBox" aria-labelledby="searchTitle"><div><p class="eyebrow">SEARCH THE ATLAS</p><h2 id="searchTitle">Explore history</h2></div><div class="searchArea"><div class="tabs" aria-label="Search mode"><button type="button" data-mode="year" aria-pressed="true">By year</button><button type="button" data-mode="person" aria-pressed="false">By person</button></div><form id="searchForm" novalidate><label for="query" id="queryLabel">Enter a year</label><div class="field"><input id="query" autocomplete="off" inputmode="numeric" placeholder="For example, 1789" aria-describedby="msg"><button class="solid">Search</button></div><p id="msg" role="status"></p></form><div id="examples"></div></div></section><section id="results" aria-live="polite"></section>
+<section class="featured"><div class="sectionHead"><div><p class="eyebrow"><i></i> FROM THE ATLAS</p><h2>Turning points</h2></div><a href="#timeline">All years</a></div><div class="cards" id="featuredCards"></div></section></div>
+<section id="collection" class="page" hidden><p class="eyebrow"><i></i> WORLD HISTORY ATLAS</p><h1 id="collectionTitle"></h1><p class="intro" id="collectionIntro"></p><div class="cards" id="collectionCards"></div></section>
+<section id="aiPage" class="page" hidden><p class="eyebrow"><i></i> WORLD HISTORY</p><h1>Ask the <em>historian</em></h1><p class="intro">Ask about a person, event or idea in any language. Follow up to explore the same conversation.</p>
+<div id="answer" aria-live="polite"></div><div id="aiExamples" class="pills"></div>
+<form class="aiForm" id="aiForm" novalidate><label for="question">Your question</label><textarea id="question" maxlength="1600" rows="3" placeholder="How did Shokan Walikhanov die?"></textarea>
+<div class="formFoot"><button type="button" id="clearChat">New chat</button><button id="send" class="solid">Send question</button></div><p id="aiStatus" role="status"></p>
+<div id="connect" hidden><p>Connect Puter to generate a reply. Your conversation is sent to the model using your Puter account allowance.</p><button type="button" id="connectButton" disabled>Connect Puter and send</button></div></form></section></main>
+<footer><div><a class="brand" href="#home">✥ Shezhire</a><span>Interactive world history atlas</span></div></footer></body></html>

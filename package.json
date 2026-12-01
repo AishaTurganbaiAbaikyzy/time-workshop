@@ -1,0 +1,1 @@
+{"name":"shezhire-history-atlas","version":"1.0.0","private":true,"type":"module","scripts":{"build":"node build.mjs","dev":"node build.mjs && node --env-file-if-exists=.env server.mjs","start":"npm run dev"},"engines":{"node":">=22.9.0"}}
