@@ -1,263 +1,371 @@
 /*
- * Student Names: Батырханұлы Бекжан, Байсалбаев Нұртолған, Қырғызбай Зарина
- * Student IDs: [to be completed by the group]
- * Course: PED 379 — Web Programming
- * Section: [to be completed by the group]
- * Assignment: Midterm 2 Project
- */
-const $ = id => document.getElementById(id);
-function element(tag, value, className) {
-  const node = document.createElement(tag);
-  if (value) node.textContent = value;
-  if (className) node.className = className;
-  return node;
-}
-function button(text, fn) {
-  const node = element('button',text);
-  node.type = 'button';
-  node.addEventListener('click',fn);
-  return node;
-}
-let mode = 'year';
-let searchVersion = 0;
+  Student Names: [Full names]
+  Student IDs: [Student IDs]
+  Course: PED 379 — Web Programming
+  Section: [Section number]
+  Assignment: Midterm 2 Project
+*/
 
-
-const archive = window.ARCHIVE;
-function link(text,url) {
-  const a = element('a',text);
-  a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-  return a;
-}
-function setMode(value) {
-  mode = value; searchVersion++;
-  for (const tab of document.querySelectorAll('[data-mode]')) tab.setAttribute('aria-pressed',String(tab.dataset.mode === value));
-  const year = value === 'year';
-  $('queryLabel').textContent = year ? 'Enter a year' : 'Enter a historical figure';
-  $('query').placeholder = year ? 'For example, 1789' : 'For example, Ibn Battuta';
-  $('query').inputMode = year ? 'numeric' : 'text';
-  $('query').value = ''; $('msg').textContent = ''; $('results').replaceChildren();
-  $('examples').replaceChildren(element('span','Try'),...(year ? ['1789','1945','1969'] : ['Shokan Walikhanov','Ibn Battuta','Johannes Gutenberg']).map(q => button(q,() => searchFor(value,q))));
-}
-function searchFor(type,q) {
-  location.hash = 'home'; setMode(type); $('query').value = q; $('searchForm').requestSubmit();
-  $('searchTitle').scrollIntoView({block:'start'});
-}
-function cards(records, target) {
-  target.replaceChildren(...records.map(record => {
-    const node = button('',() => searchFor(record.kind,record.key)); node.className = 'card';
-    node.append(element('span',record.kind === 'year' ? record.key : '✥','date'),element('strong',record.title),element('small',record.era)); return node;
-  }));
-}
-function route() {
-  const page = location.hash.slice(1);
-  const collection = ['timeline','people'].includes(page);
-  $('home').hidden = collection || page === 'ai'; $('collection').hidden = !collection; $('aiPage').hidden = page !== 'ai';
-  for (const a of document.querySelectorAll('.bar a')) {
-    if (a.hash === '#' + (page || 'home')) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
-  }
-  if (collection) {
-    const year = page === 'timeline';
-    $('collectionTitle').textContent = year ? 'Timeline' : 'Historical figures';
-    $('collectionIntro').textContent = year ? 'Choose a year to discover what happened and why it mattered.' : 'Meet people whose journeys, discoveries and ideas shaped world history.';
-    cards(archive.filter(r => r.kind === (year ? 'year' : 'person')), $('collectionCards'));
-  }
-}
-function panel(target,title) {
-  const box = element('article','','result'); box.append(element('h3',title)); target.replaceChildren(box); return box;
-}
-function showRecord(record) {
-  const box = panel($('results'),record.title);
-  const ul = element('ul');
-  record.facts.forEach(f => ul.append(element('li',f)));
-  box.append(ul,element('strong','Why it matters'),element('p',record.meaning),link(record.sourceName,record.source),element('br'));
-  box.append(button('Discuss with the AI historian',() => {
-    $('question').value = 'What was the historical significance of '+record.title+'?';
-    location.hash = 'ai';
-  }));
-}
-async function jsonFetch(url,options={}) {
-  const response = await fetch(url,{...options,signal:AbortSignal.timeout(12000)});
-  if (!response.ok) throw new Error(String(response.status));
-  return response.json();
-}
-async function wikiSearch(q,kind) {
-  const query = kind === 'year' ? '"'+q+'" history' : q;
-  const params = new URLSearchParams({action:'query',list:'search',srsearch:query,srlimit:'5',format:'json',origin:'*',utf8:'1'});
-  const data = await jsonFetch('https://en.wikipedia.org/w/api.php?'+params);
-  return data.query.search.map(item => ({
-    title:item.title,
-    snippet:new DOMParser().parseFromString(item.snippet,'text/html').body.textContent,
-    url:'https://en.wikipedia.org/wiki/'+encodeURIComponent(item.title)
-  })).filter(item => kind !== 'year' || new RegExp('(^|[^0-9])'+q+'([^0-9]|$)').test(item.title+' '+item.snippet));
-}
-async function extra(record,box,version) {
-  const title = record.wiki || (record.kind === 'person' ? record.key : record.title);
-  const state = element('p','Looking up the encyclopedia…'); box.append(state);
-  try {
-    const data = await jsonFetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title));
-    if (version !== searchVersion) return;
-    if (!data.extract || data.type === 'disambiguation') {state.textContent='No additional entry was found.';return;}
-    state.textContent = ''; state.append(element('strong','From Wikipedia'),element('p',data.extract),link('Read the article','https://en.wikipedia.org/wiki/'+encodeURIComponent(title)));
-  } catch (error) {
-    if(version === searchVersion) state.textContent = error.message === '404' ? 'No additional entry was found.' : 'The encyclopedia could not be reached. The atlas entry is available above.';
-  }
-}
-$('searchForm').addEventListener('submit', async event => {
-  event.preventDefault(); const q = $('query').value.trim(); const version = ++searchVersion;
-  const year = mode === 'year';
-  const valid = year ? /^\d{1,4}$/.test(q) && Number(q)>0 && Number(q)<=new Date().getFullYear() : /^[\p{L}][\p{L} .’'\-]{1,79}$/u.test(q);
-  $('results').replaceChildren(); $('query').setAttribute('aria-invalid',String(!valid));
-  if (!valid) {$('msg').textContent = year ? 'Enter a year from 1 to '+new Date().getFullYear()+'.' : 'Enter a name with at least two letters.'; $('query').focus();return;}
-  const record = matchRecord(year ? String(Number(q)) : q, archive.filter(r=>r.kind===mode));
-  if(record) {
-    $('msg').textContent='Found in the atlas.'; showRecord(record); await extra(record,$('results').firstChild,version); return;
-  }
-  $('msg').textContent='Searching Wikipedia…';
-  try {
-    const items=await wikiSearch(q,mode); if(version!==searchVersion)return;
-    $('msg').textContent=items.length ? 'Search complete.' : 'No matching articles. Try another year or the full name.';
-    if(!items.length)return;
-    const box=panel($('results'),'Related articles');
-    items.forEach(item=>box.append(link(item.title,item.url),element('p',item.snippet)));
-  } catch {if(version===searchVersion)$('msg').textContent='Wikipedia is unavailable. Try again or choose an atlas example.';}
-});
-for(const btn of document.querySelectorAll('[data-mode]'))btn.addEventListener('click',()=>setMode(btn.dataset.mode));
-$('aiExamples').append(...['How did Shokan Walikhanov die?','How did printing change Europe?','Compare independence in Ghana and India.'].map(q=>button(q,()=>{$('question').value=q;$('aiForm').requestSubmit();})));
-cards(['1789','1945','1969'].map(k=>archive.find(r=>r.key===k)).filter(Boolean),$('featuredCards'));
-setMode('year');window.addEventListener('hashchange',route);route();
-
+// WORKSHOP: each relic opens a short historical journey.
 const relics = [
-  {name:'National flag',key:'1992',kind:'year'},
-  {name:'Poet’s quill',key:'Abai',kind:'person'},
-  {name:'Traveller’s compass',key:'Ibn Battuta',kind:'person'},
-  {name:'Space rocket',key:'1961',kind:'year'},
-  {name:'Tenge coins',key:'1993',kind:'year'},
-  {name:'Printed book',key:'Johannes Gutenberg',kind:'person'}
-];
-let selectedRelic = 0;
-function selectRelic(index) {
-  selectedRelic = index;
-  const relic = relics[index];
-  $('selectedKey').textContent = relic.key;
-  $('selectedName').textContent = relic.name;
-  for (const control of document.querySelectorAll('[data-relic]')) {
-    control.setAttribute('aria-pressed',String(Number(control.dataset.relic) === index));
+  {
+    name: "National flag",
+    image: "relic-1.png",
+    year: "1992",
+    title: "Kazakhstan adopts its national flag",
+    facts: [
+      "On 4 June 1992, Kazakhstan adopted its blue flag with a golden sun and a soaring eagle.",
+      "The golden sun appears above the eagle in the centre of the flag.",
+      "A vertical band near the flagpole features a traditional Kazakh ornament."
+    ]
+  },
+  {
+    name: "Poet’s quill",
+    image: "relic-2.png",
+    year: "1845–1904",
+    title: "Abai Qunanbaiuly",
+    facts: [
+      "Through his poems and Book of Words, Abai asked readers to think about education, work and character.",
+      "Abai translated works by Pushkin and Lermontov into Kazakh.",
+      "Abai was also a composer. One of his best-known songs is Közimniñ qarasy."
+    ]
+  },
+  {
+    name: "Traveller’s compass",
+    image: "relic-3.png",
+    year: "1325",
+    title: "Ibn Battuta begins his travels",
+    facts: [
+      "Ibn Battuta left Tangier for a pilgrimage to Mecca. That journey became the beginning of decades of travel across Africa and Asia.",
+      "Ibn Battuta reached India and worked as a judge in Delhi.",
+      "After returning to Morocco, he told the story of his travels to Ibn Juzayy, who wrote down the account known as the Rihla."
+    ]
+  },
+  {
+    name: "Space rocket",
+    image: "relic-4.png",
+    year: "1961",
+    title: "The first human in orbit",
+    facts: [
+      "On 12 April 1961, Yuri Gagarin launched from Baikonur aboard Vostok 1 and completed one orbit of Earth.",
+      "Gagarin’s entire Vostok 1 flight lasted about 108 minutes.",
+      "Before landing, Gagarin ejected from the capsule and descended by parachute."
+    ]
+  },
+  {
+    name: "Tenge coins",
+    image: "relic-5.png",
+    year: "1993",
+    title: "Kazakhstan introduces the tenge",
+    facts: [
+      "On 15 November 1993, Kazakhstan introduced the tenge as its national currency.",
+      "One tenge is divided into 100 tiyn.",
+      "Kazakhstan’s first tenge banknotes featured historical figures, including the poet Abai."
+    ]
+  },
+  {
+    name: "Printed book",
+    image: "relic-6.png",
+    year: "Around 1455",
+    title: "The Gutenberg Bible",
+    facts: [
+      "In Mainz, Johannes Gutenberg’s workshop produced a Bible using movable metal type. The technique helped printers make many copies of the same text.",
+      "It is also called the 42-line Bible because most pages have 42 lines in each column.",
+      "Some copies were decorated by hand after printing, so individual copies could look different."
+    ]
   }
-}
-for (let start = 0; start < relics.length; start += 3) {
-  const shelf = element('div','','shelf');
-  relics.slice(start,start+3).forEach((relic,offset) => {
-    const index = start + offset;
-    const jar = button('',() => selectRelic(index));
-    jar.className = 'jar';
-    jar.dataset.relic = index;
-    const img = element('img');
-    img.src = 'assets/images/relic-'+(index+1)+'.png';
-    img.alt = '';
-    jar.append(img,element('span',relic.name));
-    shelf.append(jar);
-    const slot = button('',() => selectRelic(index));
-    slot.className = 'slot';
-    slot.dataset.relic = index;
-    slot.setAttribute('aria-label',(index+1)+' — '+relic.name);
-    const miniature = img.cloneNode();
-    slot.append(miniature,element('span',String(index+1).padStart(2,'0')));
-    $('slots').append(slot);
+];
+
+const topShelf = document.getElementById("top-shelf");
+const bottomShelf = document.getElementById("bottom-shelf");
+const screenLabel = document.getElementById("selected-relic");
+const startButton = document.getElementById("start-journey");
+const journeyResult = document.getElementById("journey-result");
+
+let selectedRelic = null;
+let factIndex = 0;
+
+relics.forEach((relic, index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "relic-button";
+  button.setAttribute("aria-pressed", "false");
+
+  const image = document.createElement("img");
+  image.src = "assets/images/" + relic.image;
+  image.alt = "";
+
+  const label = document.createElement("span");
+  label.textContent = relic.name;
+
+  button.append(image, label);
+
+  button.addEventListener("click", () => {
+    const previous = document.querySelector(
+      '.relic-button[aria-pressed="true"]'
+    );
+
+    if (previous) {
+      previous.setAttribute("aria-pressed", "false");
+    }
+
+    button.setAttribute("aria-pressed", "true");
+    selectedRelic = relic;
+    factIndex = 0;
+
+    screenLabel.textContent = relic.name;
+    startButton.textContent = "▶ Start your journey";
+    startButton.disabled = false;
+    journeyResult.replaceChildren();
   });
-  $('shelves').append(shelf);
-}
-selectRelic(0);
-$('launch').addEventListener('click',() => {
-  const relic = relics[selectedRelic];
-  searchFor(relic.kind,relic.key);
-  const result = $('results');
-  if (result.firstChild) {
-    result.tabIndex = -1;
-    result.focus({preventScroll:true});
-    result.scrollIntoView({block:'start'});
+
+  if (index < 3) {
+    topShelf.append(button);
+  } else {
+    bottomShelf.append(button);
   }
 });
 
-// Keep only this tab's conversation; both providers receive the same recent turns.
-const turns = [];
-let pendingChat = null;
-let busy = false;
-let sdkRequest;
-function loadChatProvider() {
-  if(window.puter?.ai) return Promise.resolve(window.puter);
-  if(!sdkRequest) sdkRequest = new Promise((resolve,reject)=>{
-    const script = document.createElement('script');
-    const timer=setTimeout(()=>fail(),15000);
-    function fail() {
-      clearTimeout(timer); script.remove(); sdkRequest=null;
-      reject(new Error('Puter could not load. Check your connection and try again.'));
-    }
-    script.src='https://js.puter.com/v2/';
-    script.onload=()=>{clearTimeout(timer);window.puter?.ai ? resolve(window.puter) : fail();};
-    script.onerror=fail; document.head.append(script);
+startButton.addEventListener("click", () => {
+  if (!selectedRelic) return;
+
+  const facts = selectedRelic.facts;
+
+  const year = document.createElement("strong");
+  year.className = "journey-year";
+  year.textContent =
+    `${selectedRelic.year} · Fact ${factIndex + 1} of ${facts.length}`;
+
+  const title = document.createElement("h3");
+  title.textContent = selectedRelic.title;
+
+  const story = document.createElement("p");
+  story.textContent = facts[factIndex];
+
+  journeyResult.replaceChildren(year, title, story);
+
+  factIndex = (factIndex + 1) % facts.length;
+  startButton.textContent = factIndex === 0 ? "↺ Start again" : "Next fact ▶";
+});
+
+// WIKIPEDIA: both search forms use the same request function.
+async function requestWikipedia(parameters) {
+  const params = new URLSearchParams({
+    format: "json",
+    formatversion: "2",
+    origin: "*",
+    ...parameters
   });
-  return sdkRequest;
-}
-function setBusy(value) {
-  busy=value; $('send').disabled=value; $('clearChat').disabled=value;
-  $('question').readOnly=value;
-  for(const item of $('aiExamples').children)item.disabled=value;
-  $('connectButton').disabled=value;
-}
-function displayReply(question,answer,provider,topic) {
-  const pair=element('article','','result chatPair');
-  pair.append(element('strong','You'),element('p',question),element('strong','Historian · '+provider),element('p',answer));
-  if(topic) for(const source of topic.sources || [{name:topic.sourceName,url:topic.source}]) {
-    pair.append(element('br'),link('Background reading: '+source.name,source.url));
+
+  const response = await fetch(
+    "https://en.wikipedia.org/w/api.php?" + params
+  );
+
+  if (!response.ok) {
+    throw new Error("Wikipedia request failed");
   }
-  $('answer').append(pair);
-  turns.push({role:'user',content:question},{role:'assistant',content:answer.slice(0,6000)});
-  pendingChat=null; $('connect').hidden=true;
-  $('question').value=''; $('aiStatus').textContent='Reply received. You can ask a follow-up.';
+
+  const data = await response.json();
+
+  if (data.error) {
+    if (data.error.code === "missingtitle") return null;
+    throw new Error(data.error.info);
+  }
+
+  return data;
 }
-async function generateWithPuter(client,job) {
-  const response=await client.ai.chat(job.messages,false,{model:'gpt-5.4-nano'});
-  const content=response?.message?.content;
-  const answer=typeof content==='string' ? content : Array.isArray(content) ? content.map(part=>part.text || '').join('\n') : '';
-  if(!answer.trim())throw new Error('No reply received.');
-  displayReply(job.question,answer,'Puter',job.topic);
+
+function createSourceLink(title) {
+  const link = document.createElement("a");
+  link.href = "https://en.wikipedia.org/wiki/" + encodeURIComponent(title);
+  link.textContent = "Read on Wikipedia";
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
 }
-$('connectButton').addEventListener('click',async()=>{
-  if(busy || !pendingChat)return;
-  const job=pendingChat;
-  setBusy(true);
+
+// TIMELINE: find a year's Events section and read its first five entries.
+const yearForm = document.getElementById("year-form");
+const yearInput = document.getElementById("year-input");
+const yearStatus = document.getElementById("year-status");
+const yearResult = document.getElementById("year-result");
+
+let latestYearSearch = 0;
+
+async function getYearEvents(year) {
+  const article = await requestWikipedia({
+    action: "parse",
+    page: year,
+    prop: "sections",
+    redirects: "1"
+  });
+
+  const sections = article?.parse?.sections ?? [];
+  const eventsSection = sections.find(
+    section => section.line.trim().toLowerCase() === "events"
+  );
+
+  if (!eventsSection) return [];
+
+  const data = await requestWikipedia({
+    action: "parse",
+    page: article.parse.title,
+    section: eventsSection.index,
+    prop: "text"
+  });
+
+  const html = data?.parse?.text;
+  if (!html) return [];
+
+  const page = new DOMParser().parseFromString(html, "text/html");
+
+  page.querySelectorAll("sup.reference, .navbox, .reflist, table")
+    .forEach(element => element.remove());
+
+  return Array.from(page.querySelectorAll("li"))
+    .filter(item => !item.querySelector("ul, ol"))
+    .map(item => item.textContent.trim())
+    .filter(text => text.length > 20)
+    .slice(0, 5);
+}
+
+yearForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const searchId = ++latestYearSearch;
+  const year = yearInput.value.trim();
+  const currentYear = new Date().getFullYear();
+
+  yearResult.replaceChildren();
+
+  if (!/^[1-9]\d{0,3}$/.test(year) || Number(year) > currentYear) {
+    yearInput.setAttribute("aria-invalid", "true");
+    yearStatus.textContent = `Enter a year from 1 to ${currentYear}.`;
+    yearInput.focus();
+    return;
+  }
+
+  yearInput.setAttribute("aria-invalid", "false");
+  yearStatus.textContent = `Looking up events from ${year}…`;
+
   try {
-    const client=window.puter;
-    if(!client.auth.isSignedIn()) await client.auth.signIn();
-    $('aiStatus').textContent='The historian is writing…';
-    await generateWithPuter(client,job);
+    const events = await getYearEvents(year);
+
+    // Ignore an older response if the user has already searched again.
+    if (searchId !== latestYearSearch) return;
+
+    if (events.length === 0) {
+      yearStatus.textContent =
+        `No events list was found for ${year}. Try another year.`;
+      return;
+    }
+
+    const heading = document.createElement("h3");
+    heading.textContent = `Events of ${year}`;
+
+    const list = document.createElement("ul");
+
+    for (const text of events) {
+      const item = document.createElement("li");
+      item.textContent = text;
+      list.append(item);
+    }
+
+    yearResult.append(heading, list, createSourceLink(year));
+    yearStatus.textContent = `Showing ${events.length} events.`;
   } catch {
-    $('aiStatus').textContent='No answer was received. Check Puter sign-in, account allowance and connection, then try again.';
-  } finally {setBusy(false);}
+    if (searchId !== latestYearSearch) return;
+
+    yearStatus.textContent =
+      "Could not load the events. Check your connection and try again.";
+  }
 });
-$('question').addEventListener('input',()=>{pendingChat=null;$('connect').hidden=true;});
-$('clearChat').addEventListener('click',()=>{
-  if(busy)return;
-  turns.length=0;pendingChat=null;$('connect').hidden=true;
-  $('answer').replaceChildren();$('question').value='';$('aiStatus').textContent='';$('question').focus();
-});
-$('aiForm').addEventListener('submit',async event=>{
-  event.preventDefault();if(busy)return;
-  const question=$('question').value.trim();
-  if(question.length<2 || !/[\p{L}\d]/u.test(question)){$('aiStatus').textContent='Enter a question before sending.';return;}
-  const topic=matchRecord(question,archive) || null;
-  pendingChat=null;$('connect').hidden=true;setBusy(true);$('aiStatus').textContent='Preparing your conversation…';
+
+// PEOPLE: map common Kazakh spellings to English search terms.
+const personForm = document.getElementById("person-form");
+const personInput = document.getElementById("person-input");
+const personStatus = document.getElementById("person-status");
+const personResults = document.getElementById("person-results");
+
+let latestPersonSearch = 0;
+
+const personAliases = new Map([
+  ["шоқан", "Shoqan Walikhanov"],
+  ["шокан", "Shoqan Walikhanov"],
+  ["шоқан уәлиханов", "Shoqan Walikhanov"],
+  ["шокан уәлиханов", "Shoqan Walikhanov"],
+  ["шокан уалиханов", "Shoqan Walikhanov"],
+  ["абай", "Abai Qunanbaiuly"],
+  ["абай құнанбайұлы", "Abai Qunanbaiuly"]
+]);
+
+personForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const searchId = ++latestPersonSearch;
+  const name = personInput.value.trim().replace(/\s+/g, " ");
+
+  personResults.replaceChildren();
+
+  const letterCount = (name.match(/\p{L}/gu) ?? []).length;
+  const validName = /^[\p{L}\p{M} .’'-]+$/u.test(name);
+
+  if (!validName || letterCount < 2) {
+    personInput.setAttribute("aria-invalid", "true");
+    personStatus.textContent = "Enter a name with at least two letters.";
+    personInput.focus();
+    return;
+  }
+
+  personInput.setAttribute("aria-invalid", "false");
+  personStatus.textContent = `Searching for ${name}…`;
+
   try {
-    const response=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(30000),
-      body:JSON.stringify({question,history:turns.slice(-12),recordKey:topic?.key})});
-    if(!response.ok)throw new Error('Request failed');
-    const data=await response.json();
-    if(data.answer){displayReply(question,data.answer,'Groq',topic);return;}
-    if(data.provider!=='puter')throw new Error('Unknown provider');
-    const client=await loadChatProvider();
-    const job={question,topic,messages:data.messages};
-    if(client.auth.isSignedIn()) {await generateWithPuter(client,job);return;}
-    pendingChat=job;$('connect').hidden=false;$('aiStatus').textContent='Sign in to Puter to send this question.';
-  } catch {$('aiStatus').textContent='The AI service could not complete this request. Check your connection and try again.';}
-  finally {setBusy(false);}
+    const searchName = personAliases.get(name.toLowerCase()) ?? name;
+
+    const data = await requestWikipedia({
+      action: "query",
+      generator: "search",
+      gsrsearch: searchName,
+      gsrnamespace: "0",
+      gsrlimit: "3",
+      prop: "extracts",
+      exintro: "1",
+      explaintext: "1",
+      exsentences: "3",
+      exlimit: "3"
+    });
+
+    if (searchId !== latestPersonSearch) return;
+
+    const pages = data?.query?.pages ?? [];
+    pages.sort((a, b) => a.index - b.index);
+
+    if (pages.length === 0) {
+      personStatus.textContent = "No matching articles. Try the full name.";
+      return;
+    }
+
+    for (const page of pages) {
+      const card = document.createElement("article");
+      card.className = "person-card";
+
+      const title = document.createElement("h3");
+      title.textContent = page.title;
+
+      const summary = document.createElement("p");
+      summary.textContent =
+        page.extract?.trim() || "Open the article to read more.";
+
+      card.append(title, summary, createSourceLink(page.title));
+      personResults.append(card);
+    }
+
+    personStatus.textContent = `Articles matching “${name}”`;
+  } catch {
+    if (searchId !== latestPersonSearch) return;
+
+    personStatus.textContent =
+      "Could not load the articles. Check your connection and try again.";
+  }
 });

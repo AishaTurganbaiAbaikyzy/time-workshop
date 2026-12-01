@@ -1,4 +1,5 @@
 <!--
+<<<<<<< HEAD
  * Student Names: Батырханұлы Бекжан, Байсалбаев Нұртолған, Қырғызбай Зарина
  * Student IDs: [to be completed by the group]
  * Course: PED 379 — Web Programming
@@ -27,3 +28,120 @@
 <div class="formFoot"><button type="button" id="clearChat">New chat</button><button id="send" class="solid">Send question</button></div><p id="aiStatus" role="status"></p>
 <div id="connect" hidden><p>Connect Puter to generate a reply. Your conversation is sent to the model using your Puter account allowance.</p><button type="button" id="connectButton" disabled>Connect Puter and send</button></div></form></section></main>
 <footer><div><a class="brand" href="#home">✥ Shezhire</a><span>Interactive world history atlas</span></div></footer></body></html>
+=======
+  Student Names: [Full names]
+  Student IDs: [Student IDs]
+  Course: PED 379 — Web Programming
+  Section: [Section number]
+  Assignment: Midterm 2 Project
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Time Workshop</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <header>
+    <a class="brand" href="#workshop">Shezhire</a>
+
+    <nav aria-label="Main navigation">
+      <a href="#workshop">Workshop</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#people">People</a>
+      <a href="#ai">Ask AI</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="workshop">
+      <h1>The Time Workshop</h1>
+      <p class="intro">
+        Pick a relic from the shelf and travel through world history.
+      </p>
+
+      <div class="game-board">
+        <section class="cabinet" aria-labelledby="cabinet-title">
+          <h2 id="cabinet-title" class="panel-title">Relic Cabinet</h2>
+
+          <div class="shelf" id="top-shelf"></div>
+          <div class="shelf" id="bottom-shelf"></div>
+        </section>
+
+        <section class="machine" aria-labelledby="machine-title">
+          <h2 id="machine-title" class="panel-title">Time Machine</h2>
+
+          <div class="machine-screen">
+            <span>Selected relic</span>
+            <strong id="selected-relic">Choose a relic</strong>
+          </div>
+
+          <button id="start-journey" class="journey-button" type="button" disabled>
+            ▶ Start your journey
+          </button>
+
+          <div id="journey-result" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="timeline" class="search-panel">
+      <h2>Timeline</h2>
+      <p>Enter a year to discover events from around the world.</p>
+
+      <form id="year-form" novalidate>
+        <label for="year-input">Which year would you like to explore?</label>
+
+        <div class="search-controls">
+          <input
+            id="year-input"
+            type="text"
+            inputmode="numeric"
+            placeholder="For example, 1969"
+            aria-describedby="year-status"
+            required
+          >
+          <button type="submit">Explore year</button>
+        </div>
+      </form>
+
+      <p id="year-status" class="status" role="status"></p>
+      <div id="year-result"></div>
+    </section>
+
+    <section id="people" class="search-panel">
+      <h2>Historical Figures</h2>
+      <p>Search for a person to discover their life and work.</p>
+
+      <form id="person-form" novalidate>
+        <label for="person-input">Who would you like to explore?</label>
+
+        <div class="search-controls">
+          <input
+            id="person-input"
+            type="text"
+            placeholder="For example, Marie Curie"
+            maxlength="80"
+            aria-describedby="person-status"
+            required
+          >
+          <button type="submit">Find person</button>
+        </div>
+      </form>
+
+      <p id="person-status" class="status" role="status"></p>
+      <div id="person-results"></div>
+    </section>
+
+    <section id="ai">
+      <h2>Ask the Historian</h2>
+      <p>Ask a question about world history.</p>
+    </section>
+  </main>
+</body>
+</html>
+>>>>>>> 8b8a8b0fe7264b5ad9181fe7efa03768eca3f93a
