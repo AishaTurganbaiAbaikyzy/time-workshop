@@ -18,6 +18,19 @@ body {
   line-height: 1.6;
 }
 
+button,
+input {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #93501f;
+  outline-offset: 3px;
+}
+
+/* Header and navigation */
 header {
   display: flex;
   justify-content: space-between;
@@ -33,7 +46,7 @@ header a {
   text-decoration: none;
 }
 
-header > a {
+.brand {
   font-size: 28px;
   font-weight: bold;
 }
@@ -54,6 +67,7 @@ main {
   width: 90%;
   max-width: 1100px;
   margin: 0 auto;
+  padding-bottom: 40px;
 }
 
 #workshop h1 {
@@ -63,22 +77,12 @@ main {
   text-align: center;
 }
 
-#workshop h1 + p {
+.intro {
   margin: 12px 0 32px;
   text-align: center;
 }
 
-@media (max-width: 600px) {
-  header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  nav {
-    gap: 14px;
-  }
-}
+/* Wooden game board */
 .game-board {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
@@ -118,9 +122,15 @@ main {
   background-color: #ed9859;
 }
 
+/* Relic shelves */
 .shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
   min-height: 95px;
   margin-top: 12px;
+  padding: 8px 6px 4px;
   background: linear-gradient(#bd895b, #f3d4a4);
   border: 2px solid #694333;
   border-bottom: 12px solid #9a623c;
@@ -128,49 +138,15 @@ main {
   box-shadow: inset 0 4px 6px #986e49;
 }
 
-.machine-screen {
-  display: grid;
-  gap: 6px;
-  padding: 22px 12px;
-  text-align: center;
-  color: #ffe0a6;
-  background-color: #443029;
-  border: 3px solid #674834;
-  border-radius: 8px;
-}
-
-.machine-screen span {
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-}
-
-.machine-screen strong {
-  font-size: 26px;
-}
-
-@media (max-width: 650px) {
-  .game-board {
-    grid-template-columns: 1fr;
-  }
-}
-.shelf {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
-  gap: 6px;
-  padding: 8px 6px 4px;
-}
-
 .relic-button {
   display: grid;
   justify-items: center;
   gap: 4px;
+  min-width: 0;
   padding: 4px 2px;
   border: 0;
   background: transparent;
   color: #493024;
-  font: inherit;
   cursor: pointer;
 }
 
@@ -193,4 +169,149 @@ main {
 .relic-button[aria-pressed="true"] span {
   background-color: #694333;
   color: #fff3de;
+}
+
+/* Time machine and journey results */
+.machine-screen {
+  display: grid;
+  gap: 6px;
+  padding: 22px 12px;
+  text-align: center;
+  color: #ffe0a6;
+  background-color: #443029;
+  border: 3px solid #674834;
+  border-radius: 8px;
+}
+
+.machine-screen span {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.machine-screen strong {
+  font-size: 26px;
+}
+
+.journey-button,
+.search-controls button {
+  padding: 10px 16px;
+  border: 2px solid #593927;
+  border-radius: 8px;
+  background-color: #ed9859;
+  color: #41291f;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.journey-button {
+  width: 100%;
+  margin-top: 14px;
+  box-shadow: 0 3px 0 #805337;
+}
+
+.journey-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.journey-button:enabled:hover,
+.search-controls button:hover {
+  background-color: #ffb771;
+}
+
+#journey-result:not(:empty),
+.person-card {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #a67951;
+  border-radius: 8px;
+  background-color: #fffaf0;
+}
+
+.journey-year {
+  color: #87431e;
+}
+
+#journey-result h3,
+.person-card h3 {
+  margin: 4px 0;
+}
+
+#journey-result p,
+.person-card p {
+  margin: 6px 0;
+}
+
+/* Timeline and People */
+.search-panel {
+  margin: 40px 0;
+  padding: 24px;
+  border: 2px solid #805337;
+  border-radius: 14px;
+  background-color: #fff1d5;
+}
+
+.search-panel h2 {
+  margin: 0;
+}
+
+.search-panel label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: bold;
+}
+
+.search-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.search-controls input {
+  width: 240px;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 2px solid #805337;
+  border-radius: 7px;
+  background-color: #fffaf0;
+  color: #493024;
+}
+
+.search-controls input[aria-invalid="true"] {
+  border-color: #a32920;
+}
+
+.status:empty {
+  margin: 0;
+}
+
+#year-result li {
+  margin-bottom: 8px;
+}
+
+#year-result a,
+.person-card a {
+  color: #78421d;
+}
+
+/* Phone layout */
+@media (max-width: 650px) {
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  nav {
+    gap: 14px;
+  }
+
+  .game-board {
+    grid-template-columns: 1fr;
+  }
+
+  .search-panel {
+    padding: 16px;
+  }
 }
