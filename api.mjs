@@ -31,17 +31,41 @@ export async function ask(request, env, records) {
   const record = records.find(r => r.key === input.recordKey);
   const notes = record ? '\nAtlas reference: '+[record.title,...record.facts,record.meaning,record.source].join('\n') : '';
   const messages = [{role:'system',content:historianPrompt+notes},...history,{role:'user',content:input.question.trim()}];
-  if (!env.GROQ_API_KEY) return Response.json({provider:'puter',messages});
+  if (!env.GROQ_API_KEY) {
+    return Response.json({provider:'groq',error:'The server AI provider is not configured.'},{status:503});
+  }
+
+  let response;
   try {
-    const response=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+    response=await fetch('https://api.groq.com/openai/v1/chat/completions',{
       method:'POST',signal:AbortSignal.timeout(25000),
       headers:{Authorization:'Bearer '+env.GROQ_API_KEY,'Content-Type':'application/json'},
-      body:JSON.stringify({model:env.GROQ_MODEL || 'llama-3.3-70b-versatile',temperature:0.3,max_tokens:800,messages})
+      body:JSON.stringify({model:env.GROQ_MODEL || 'openai/gpt-oss-120b',temperature:0.3,max_tokens:800,messages})
     });
-    if(!response.ok)throw new Error('Provider unavailable');
-    const data=await response.json();
-    const answer=data.choices?.[0]?.message?.content;
-    if(typeof answer!=='string' || !answer.trim())throw new Error('Empty reply');
-    return Response.json({provider:'groq',answer});
-  } catch {return Response.json({provider:'puter',messages});}
+  } catch (error) {
+    const timedOut = error?.name === 'TimeoutError';
+    return Response.json({
+      provider:'groq',
+      error:timedOut ? 'The AI provider timed out.' : 'Could not reach the AI provider.'
+    },{status:timedOut ? 504 : 502});
+  }
+
+  if (!response.ok) {
+    const failure = await response.json().catch(() => null);
+    const detail = failure?.error?.message;
+    const safeDetail = typeof detail === 'string'
+      ? detail.replaceAll(env.GROQ_API_KEY,'[redacted]')
+      : `The AI provider returned HTTP ${response.status}.`;
+    return Response.json({provider:'groq',error:safeDetail},{status:response.status});
+  }
+
+  let data;
+  try { data = await response.json(); } catch {
+    return Response.json({provider:'groq',error:'The AI provider returned invalid JSON.'},{status:502});
+  }
+  const answer=data.choices?.[0]?.message?.content;
+  if(typeof answer!=='string' || !answer.trim()) {
+    return Response.json({provider:'groq',error:'The AI provider returned an empty reply.'},{status:502});
+  }
+  return Response.json({provider:'groq',answer});
 }

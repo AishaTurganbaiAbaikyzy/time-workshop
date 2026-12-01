@@ -7,7 +7,7 @@
  */
 const words = value => value.toLowerCase().match(/[\p{L}\d]+/gu) || [];
 const normalize = text => words(text).join(' ');
-function matchRecord(question, records) {
+export function matchRecord(question, records) {
   const input = ' ' + normalize(question) + ' ';
   const candidates = records.map(record => {
     const names = [record.key,record.title,...record.aliases].map(normalize);

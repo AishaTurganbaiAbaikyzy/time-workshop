@@ -5,8 +5,7 @@
  * Section: [to be completed by the group]
  * Assignment: Midterm 2 Project
  */
-{
-  const sources = {
+const sources = {
     journey: ['University of California, Berkeley', 'https://orias.berkeley.edu/resources-teachers/travels-ibn-battuta/journey'],
     printing: ['Library of Congress', 'https://www.loc.gov/exhibits/bibles/the-gutenberg-bible.html'],
     khanate: ['History of Kazakhstan', 'https://e-history.kz/media/scorm/220/152/text/text.htm'],
@@ -37,7 +36,7 @@
       sourceName: links[0].name, source: links[0].url, sources: links };
   }
 
-  window.ARCHIVE = [
+export const ARCHIVE = [
     entry('year', '1325', 'Ibn Battuta leaves Tangier', 'Ibn Battuta', 'Medieval world', [], [
       'A Moroccan law student named Ibn Battuta set out from Tangier on pilgrimage to Mecca.',
       'The pilgrimage became the start of decades of travel through Africa and Asia.'
@@ -140,5 +139,6 @@
       'Abai (1845–1904) was a Kazakh poet, composer and translator.',
       'His prose reflections, known as the Book of Words, examine learning, work and human conduct. He also translated works by Pushkin and Lermontov.'
     ], 'His poetry, prose and translations helped shape modern Kazakh written literature.', ['abai'])
-  ];
-}
+];
+
+export default ARCHIVE;
