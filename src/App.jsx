@@ -1,6 +1,6 @@
 /*
- * Student Names: Батырханұлы Бекжан, Байсалбаев Нұртолған, Қырғызбай Зарина
- * Student IDs: [to be completed by the group]
+ * Student Names: Akbota Bekenkyzy, Aisha Turganbai, Abdul-rahman Aslam
+ * Student IDs: 240116041, 240116084, 240116091
  * Course: PED 379 — Web Programming
  * Section: [to be completed by the group]
  * Assignment: Midterm 2 Project
@@ -105,7 +105,9 @@ const sampleQueries = {
   person: ['Abai', 'Marie Curie']
 };
 
+// Versioned browser-storage key; the same key is used when restoring and saving app state.
 const STORAGE_KEY = 'shezhire-history-atlas:v1';
+// Keep the visible chat log bounded independently from the shorter AI context window.
 const MAX_TRANSCRIPT_MESSAGES = 60;
 
 function currentPage() {
@@ -113,6 +115,7 @@ function currentPage() {
   return ['timeline', 'people', 'ai'].includes(route) ? route : 'home';
 }
 
+// Reject malformed or oversized saved chat arrays before restoring them to the interface.
 function validMessages(messages, maximum, maxContentLength) {
   return Array.isArray(messages) &&
     messages.length <= maximum &&
@@ -215,6 +218,7 @@ function readStoredState() {
     }
     if (saved.searchResult && !searchResult) warning = 'Some saved data could not be restored.';
 
+    // Chat history is the bounded user/assistant exchange list sent with the next AI question.
     const historyIsValid = validMessages(saved.chatHistory, 12, 12000) &&
       saved.chatHistory.length % 2 === 0 &&
       saved.chatHistory.every((message, index) => message.role === (index % 2 ? 'assistant' : 'user'));
@@ -222,12 +226,14 @@ function readStoredState() {
     if (!historyIsValid && saved.chatHistory?.length) {
       warning = 'Some saved chat data could not be restored.';
     }
+    // The transcript is what the UI displays; unlike chatHistory, it can also contain error notices.
     let chatTranscript = validMessages(saved.chatTranscript, MAX_TRANSCRIPT_MESSAGES, 12000)
       ? saved.chatTranscript
       : [];
     if (saved.chatTranscript && chatTranscript.length === 0 && saved.chatTranscript.length > 0) {
       warning = 'Some saved chat data could not be restored.';
     }
+    // A final user message with no reply means refresh interrupted an unfinished request.
     if (chatTranscript.at(-1)?.role === 'user') {
       chatTranscript = [
         ...chatTranscript,
@@ -389,6 +395,7 @@ function App() {
   const [query, setQuery] = useState(storedState.query);
   const [searchStatus, setSearchStatus] = useState(storedState.searchStatus);
   const [searchResult, setSearchResult] = useState(storedState.searchResult);
+  // Keep the editable draft, visible transcript, provider context, and busy/status UI separate.
   const [chatText, setChatText] = useState(storedState.chatText);
   const [chatTranscript, setChatTranscript] = useState(storedState.chatTranscript);
   const [chatHistory, setChatHistory] = useState(storedState.chatHistory);
@@ -411,6 +418,7 @@ function App() {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
+  // Save the chat along with other app state so a refresh restores its draft and conversation.
   useEffect(() => {
     const savedResult = searchResult?.type === 'curated'
       ? { type: 'curated', recordKey: searchResult.record.key }
@@ -426,6 +434,7 @@ function App() {
         searchStatus,
         searchResult: savedResult,
         chatText,
+        // Keep only recent messages to bound browser storage and the next provider request.
         chatTranscript: chatTranscript.slice(-MAX_TRANSCRIPT_MESSAGES),
         chatHistory: chatHistory.slice(-12),
         chatRecordKey
@@ -568,21 +577,28 @@ function App() {
   }
 
   async function handleAsk(event) {
+    // Stop the browser's normal form navigation so React can handle the submission.
     event.preventDefault();
     const question = chatText.trim();
+
+    // Reject invalid or duplicate submissions before changing the transcript.
     if (question.length < 2 || question.length > 1600 || chatBusy) {
       setChatStatus('Enter a question of 2–1600 characters.');
       return;
     }
 
+    // Prepare the message and attach only the recent successful conversation as context.
     const userMessage = { role: 'user', content: question };
     const history = chatHistory.slice(-12);
+
+    // Show the submitted question immediately and put the form into its loading state.
     setChatTranscript(previous => [...previous, userMessage].slice(-MAX_TRANSCRIPT_MESSAGES));
     setChatText('');
     setChatStatus('Asking the historian…');
     setChatBusy(true);
 
     try {
+      // Send the question and context to our server; the browser never contacts Groq directly.
       const response = await fetch('/api/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -592,19 +608,25 @@ function App() {
           recordKey: chatRecordKey || undefined
         })
       });
+
+      // Read the JSON response when possible so server/provider error messages can be shown.
       const data = await response.json().catch(() => null);
       if (!response.ok) {
         throw new Error(data?.error || `AI request failed (HTTP ${response.status}).`);
       }
+
+      // Check the response contract before trusting its answer in the UI.
       if (data?.provider !== 'groq' || typeof data.answer !== 'string' || !data.answer.trim()) {
         throw new Error('The AI provider returned an invalid reply.');
       }
 
+      // Display the answer and retain this exchange for the next follow-up request.
       const assistantMessage = { role: 'assistant', content: data.answer };
       setChatTranscript(previous => [...previous, assistantMessage].slice(-MAX_TRANSCRIPT_MESSAGES));
       setChatHistory(previous => [...previous, userMessage, assistantMessage].slice(-12));
       setChatStatus('');
     } catch (error) {
+      // Show failures in both the conversation and status area without hiding their cause.
       const message = error instanceof Error ? error.message : 'The AI request failed.';
       setChatTranscript(previous => [
         ...previous,
@@ -612,10 +634,12 @@ function App() {
       ].slice(-MAX_TRANSCRIPT_MESSAGES));
       setChatStatus(`Could not get a reply: ${message}`);
     } finally {
+      // Always re-enable the form whether the request succeeded or failed.
       setChatBusy(false);
     }
   }
 
+  // A new conversation clears its displayed messages, provider context, and draft.
   function clearChat() {
     setChatTranscript([]);
     setChatHistory([]);
@@ -624,6 +648,7 @@ function App() {
     setChatRecordKey('');
   }
 
+  // Prefill a question with the selected atlas record so the user can ask about it.
   function askAboutRecord(record) {
     setChatRecordKey(record.key);
     navigate('ai');
@@ -796,6 +821,7 @@ function App() {
             <p className="eyebrow"><i /> WORLD HISTORY</p>
             <h1 id="aiTitle">Ask the <em>historian</em></h1>
             <p className="intro">Ask about a person, event or idea in any language. Follow up to explore the same conversation.</p>
+            {/* Announce new chat messages to assistive technology and render answers as plain text. */}
             <div className="chatLog" role="log" aria-live="polite" aria-relevant="additions">
               {chatTranscript.map((message, index) => (
                 <article className={`chatPair ${message.role}${message.error ? ' chatError' : ''}`} key={`${index}-${message.role}`}>
@@ -809,6 +835,7 @@ function App() {
                 <button type="button" key={example} onClick={() => setChatText(example)}>{example}</button>
               ))}
             </div>
+            {/* Submitting this form runs handleAsk rather than navigating or exposing a provider key. */}
             <form className="aiForm" onSubmit={handleAsk} noValidate>
               <label htmlFor="question">Your question</label>
               <textarea
@@ -822,7 +849,9 @@ function App() {
                 aria-describedby="aiStatus"
               />
               <div className="formFoot">
+                {/* Clear is disabled while a request is running so in-flight chat state stays intact. */}
                 <button id="clearChat" type="button" onClick={clearChat} disabled={chatBusy}>New chat</button>
+                {/* Disable duplicate/empty submissions and communicate the loading state in the label. */}
                 <button className="solid" type="submit" disabled={chatBusy || chatText.trim().length < 2}>
                   {chatBusy ? 'Thinking…' : 'Send question'}
                 </button>

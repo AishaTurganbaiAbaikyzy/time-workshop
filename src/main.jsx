@@ -1,6 +1,6 @@
 /*
- * Student Names: Батырханұлы Бекжан, Байсалбаев Нұртолған, Қырғызбай Зарина
- * Student IDs: [to be completed by the group]
+ * Student Names: Akbota Bekenkyzy, Aisha Turganbai, Abdul-rahman Aslam
+ * Student IDs: 240116041, 240116084, 240116091
  * Course: PED 379 — Web Programming
  * Section: [to be completed by the group]
  * Assignment: Midterm 2 Project
